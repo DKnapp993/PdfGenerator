@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.7" />
+    <PackageReference Include="QuestPDF" Version="2026.2.4" />
+    <PackageReference Include="QuestPDF.Markdown" Version="1.49.1" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.4.1" />
+  </ItemGroup>
+
+  <Target Name="BuildAngular" BeforeTargets="Build" Condition="'$(SkipAngularBuild)' != 'true'">
+    <Exec Command="npm run build -- --configuration production"
+          WorkingDirectory="$(MSBuildThisFileDirectory)../../../frontend"
+          EnvironmentVariables="CI=true" />
+  </Target>
+
+</Project>

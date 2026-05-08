@@ -1,0 +1,144 @@
+<div class="app-shell">
+
+  <!-- ══ Header ══════════════════════════════════════════════ -->
+  <div class="editor-header">
+    <div class="brand-mark">
+      <img src="assets/logo-mark.png" alt="">
+      <div class="word"><span class="csb">CROSS SYSTEM </span><span class="green">BYTES</span></div>
+    </div>
+    <div class="divider-vert"></div>
+    <div class="doc-title-wrap">
+      <input class="doc-title-input" [(ngModel)]="docTitle" (ngModelChange)="onTitleChange()" spellcheck="false" placeholder="Untitled document">
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" [class.active]="settingsOpen" (click)="settingsOpen = !settingsOpen" title="Settings">
+        <span class="icon-inline" [innerHTML]="icon('settings', 16)"></span>
+      </button>
+      <button class="btn btn-primary" (click)="downloadPdf()" [disabled]="isDownloading">
+        <span class="icon-inline" [innerHTML]="icon('download', 14)"></span>
+        {{ isDownloading ? 'Generating…' : 'Download PDF' }}
+      </button>
+
+      <!-- Settings popover -->
+      @if (settingsOpen) {
+        <div class="settings-popover">
+          <div class="opt-label">Layout</div>
+          <div class="opt-row">
+            <button class="opt-pill" [class.active]="layout === 'split'" (click)="layout = 'split'">Split</button>
+            <button class="opt-pill" [class.active]="layout === 'tabbed'" (click)="layout = 'tabbed'">Tabbed</button>
+          </div>
+          <div class="opt-label" style="margin-top:8px">Editor theme</div>
+          <div class="opt-row">
+            <button class="opt-pill" [class.active]="editorTheme === 'light'" (click)="editorTheme = 'light'">Light</button>
+            <button class="opt-pill" [class.active]="editorTheme === 'sepia'" (click)="editorTheme = 'sepia'">Sepia</button>
+            <button class="opt-pill" [class.active]="editorTheme === 'dark'" (click)="editorTheme = 'dark'">Dark</button>
+          </div>
+          <div class="opt-label" style="margin-top:8px">Editor font</div>
+          <div class="opt-row">
+            <button class="opt-pill" [class.active]="editorFont === 'mono'" (click)="editorFont = 'mono'">Mono</button>
+            <button class="opt-pill" [class.active]="editorFont === 'sans'" (click)="editorFont = 'sans'">Sans</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- ══ Toolbar ═════════════════════════════════════════════ -->
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <button class="tb-btn h" data-tooltip="Heading 1" (click)="onAction('h1')">H1</button>
+      <button class="tb-btn h" data-tooltip="Heading 2" (click)="onAction('h2')">H2</button>
+      <button class="tb-btn h" data-tooltip="Heading 3" (click)="onAction('h3')">H3</button>
+    </div>
+    <div class="toolbar-divider"></div>
+    <div class="toolbar-group">
+      <button class="tb-btn" data-tooltip="Bold  ⌘B" (click)="onAction('bold')"><span class="icon-inline" [innerHTML]="icon('bold',15)"></span></button>
+      <button class="tb-btn" data-tooltip="Italic  ⌘I" (click)="onAction('italic')"><span class="icon-inline" [innerHTML]="icon('italic',15)"></span></button>
+      <button class="tb-btn" data-tooltip="Strikethrough" (click)="onAction('strike')"><span class="icon-inline" [innerHTML]="icon('strike',15)"></span></button>
+      <button class="tb-btn" data-tooltip="Inline code" (click)="onAction('code')"><span class="icon-inline" [innerHTML]="icon('code',15)"></span></button>
+    </div>
+    <div class="toolbar-divider"></div>
+    <div class="toolbar-group">
+      <button class="tb-btn" data-tooltip="Link  ⌘K" (click)="onAction('link')"><span class="icon-inline" [innerHTML]="icon('link',15)"></span></button>
+      <button class="tb-btn" data-tooltip="Image" (click)="onAction('image')"><span class="icon-inline" [innerHTML]="icon('image',15)"></span></button>
+    </div>
+    <div class="toolbar-divider"></div>
+    <div class="toolbar-group">
+      <button class="tb-btn" data-tooltip="Bulleted list" (click)="onAction('ul')"><span class="icon-inline" [innerHTML]="icon('list',15)"></span></button>
+      <button class="tb-btn" data-tooltip="Numbered list" (click)="onAction('ol')"><span class="icon-inline" [innerHTML]="icon('listOl',15)"></span></button>
+      <button class="tb-btn" data-tooltip="Quote" (click)="onAction('quote')"><span class="icon-inline" [innerHTML]="icon('quote',15)"></span></button>
+      <button class="tb-btn" data-tooltip="Table" (click)="onAction('table')"><span class="icon-inline" [innerHTML]="icon('table',15)"></span></button>
+      <button class="tb-btn" data-tooltip="Code block" (click)="onAction('codeblock')"><span class="icon-inline" [innerHTML]="icon('fileText',15)"></span></button>
+    </div>
+    <div class="toolbar-spacer"></div>
+    @if (layout === 'tabbed') {
+      <div class="tab-switch">
+        <button [class.active]="viewTab === 'editor'" (click)="viewTab = 'editor'">Edit</button>
+        <button [class.active]="viewTab === 'preview'" (click)="viewTab = 'preview'">Preview</button>
+      </div>
+    }
+    <button class="btn btn-ghost cheatsheet-toggle" (click)="cheatOpen = !cheatOpen" style="margin-left:8px">
+      <span class="icon-inline" [innerHTML]="icon('helpCircle',14)"></span>
+      Markdown syntax
+      <span class="icon-inline" [innerHTML]="icon(cheatOpen ? 'chevronUp' : 'chevronDown', 13)"></span>
+    </button>
+  </div>
+
+  <!-- ══ Cheatsheet ══════════════════════════════════════════ -->
+  <div class="cheatsheet" [class.open]="cheatOpen">
+    @for (item of cheatItems; track item[0]) {
+      <div class="cheat-row">
+        <code class="cheat-syntax">{{ item[0] }}</code>
+        <span class="cheat-label">{{ item[1] }}</span>
+      </div>
+    }
+  </div>
+
+  <!-- ══ Workspace ═══════════════════════════════════════════ -->
+  <div [class]="workspaceClasses">
+    <!-- Editor pane -->
+    <div class="pane editor-pane" [ngClass]="['theme-' + editorTheme, 'font-' + editorFont]">
+      <span class="pane-label">Markdown</span>
+      <div class="line-numbers-wrap">
+        <pre class="line-numbers">{{ lineNumbers }}</pre>
+        <textarea
+          #editorTextarea
+          class="editor-textarea"
+          [value]="content"
+          (input)="onInput($event)"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"></textarea>
+      </div>
+    </div>
+
+    @if (layout !== 'tabbed') {
+      <div class="pane-divider"></div>
+    }
+
+    <!-- Preview pane -->
+    <div class="pane preview-pane">
+      <span class="pane-label">Preview</span>
+      <div class="paper">
+        <article class="prose" [innerHTML]="previewHtml"></article>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ Status bar ══════════════════════════════════════════ -->
+  <div class="status-bar">
+    <span class="status-item">
+      <span class="icon-inline" [innerHTML]="icon('type',12)"></span>&nbsp;<strong>{{ stats.words | number }}</strong> words
+    </span>
+    <span class="status-item"><strong>{{ stats.chars | number }}</strong> chars</span>
+    <span class="status-item"><strong>{{ stats.lines }}</strong> lines</span>
+    <span class="status-item">
+      <span class="icon-inline" [innerHTML]="icon('clock',12)"></span>&nbsp;~{{ stats.readingMin }} min read
+    </span>
+    <span class="status-spacer"></span>
+    <span class="status-item">Markdown · UTF-8</span>
+    <span class="status-item">Saved {{ savedAt }}</span>
+  </div>
+
+
+</div>
